@@ -30,6 +30,7 @@ class EventoIrrigacaoResponse(BaseModel):
     id_planta: int
     duracao_segundos: int
     timestamp: datetime
+    umidade_antes: Optional[float] = None
 
     model_config = {"from_attributes": True}
 
