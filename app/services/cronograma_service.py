@@ -12,6 +12,8 @@ from app.models.planta import Planta
 from app.models.recomendacao_ia import RecomendacaoIA
 from app.services.ia_service import gerar_cronograma_ia
 
+BRASILIA_TZ = timezone(timedelta(hours=-3))
+
 DAY_MAP = {
     "segunda": 0,
     "terca": 1,
@@ -134,7 +136,7 @@ def gerar_e_persistir_cronograma(db: Session, planta_id: int, id_usuario: int) -
         CronogramaCuidado.ativo.is_(True),
     ).update({"ativo": False})
 
-    hoje = date.today()
+    hoje = datetime.now(BRASILIA_TZ).date()
     cronograma = CronogramaCuidado(
         id_planta=planta_id,
         periodo_inicio=hoje,
@@ -151,7 +153,7 @@ def gerar_e_persistir_cronograma(db: Session, planta_id: int, id_usuario: int) -
     itens = []
     for nome_dia in resultado["dias_sugeridos"]:
         data_dia = _proximo_dia_semana(nome_dia, hoje)
-        data_prevista = datetime.combine(data_dia, time(hora, minuto), tzinfo=timezone.utc)
+        data_prevista = datetime.combine(data_dia, time(hora, minuto), tzinfo=BRASILIA_TZ)
         item = ItemCronograma(
             id_cronograma=cronograma.id_cronograma,
             tipo_cuidado="irrigacao",
