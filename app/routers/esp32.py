@@ -150,14 +150,34 @@ def listar_eventos_irrigacao(
     _=Depends(get_current_user),
 ):
     _get_planta_or_404(planta_id, db)
+
+    umidade_subq = (
+        select(LeituraSensor.umidade_percentual)
+        .where(
+            LeituraSensor.id_planta == EventoIrrigacao.id_planta,
+            LeituraSensor.timestamp <= EventoIrrigacao.timestamp,
+        )
+        .order_by(LeituraSensor.timestamp.desc())
+        .limit(1)
+        .correlate(EventoIrrigacao)
+        .scalar_subquery()
+    )
+
     rows = db.execute(
-        select(EventoIrrigacao)
+        select(
+            EventoIrrigacao.id_evento,
+            EventoIrrigacao.id_planta,
+            EventoIrrigacao.duracao_segundos,
+            EventoIrrigacao.timestamp,
+            umidade_subq.label("umidade_antes"),
+        )
         .where(EventoIrrigacao.id_planta == planta_id)
         .order_by(EventoIrrigacao.timestamp.desc())
         .limit(limit)
         .offset(offset)
-    ).scalars().all()
-    return rows
+    ).mappings().all()
+
+    return [dict(row) for row in rows]
 
 
 @router.post("/irrigar", response_model=IrrigarResponse)
