@@ -1,5 +1,7 @@
 from datetime import date, datetime, time, timedelta, timezone
 
+BRASILIA_TZ = timezone(timedelta(hours=-3))
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
